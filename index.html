@@ -233,8 +233,11 @@ footer b{color:var(--muted);}
   .age-fill,.abar-fill{transition:none !important;}
 }
 
-/* ---- RSMB-STYLE SCROLL MOTION BLUR ---- */
-#motion-wrap{filter:url(#motion-blur);}
+/* ---- RSMB-STYLE SCROLL MOTION BLUR (desktop only — heavy on mobile GPUs) ---- */
+#motion-wrap{filter:none;}
+@media(min-width:861px) and (pointer:fine){
+  #motion-wrap{filter:url(#motion-blur);}
+}
 @media(prefers-reduced-motion:reduce){
   #motion-wrap{filter:none !important;}
 }
@@ -566,7 +569,10 @@ footer b{color:var(--muted);}
 
   // RSMB-style scroll motion blur: directional (vertical) blur that tracks
   // scroll velocity and eases back to zero once scrolling settles.
-  if(!reduce){
+  // Desktop-only: skipped entirely on touch/small-screen devices so it never
+  // costs anything on mobile (the GPU filter is what was causing the lag).
+  var isDesktop = window.matchMedia('(min-width:861px) and (pointer:fine)').matches;
+  if(!reduce && isDesktop){
     var stdEl = document.getElementById('motion-blur-std');
     var lastY = window.scrollY, target = 0, current = 0, ticking = false;
     var MAX_BLUR = 7, VELOCITY_SCALE = 0.4;
